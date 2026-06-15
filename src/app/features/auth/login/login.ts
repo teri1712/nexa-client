@@ -11,6 +11,9 @@ import {MatIconModule} from '@angular/material/icon';
 import {IAuthService} from '../../../core/models/auth-service.interface';
 import {ITokenStore} from '../../../core/models/token-store.interface';
 import {ProblemDetail} from '../../../core/models/auth.models';
+import {environment} from '../../../../environments/environment';
+
+declare var google: any;
 
 @Component({
     selector: 'app-login',
@@ -41,6 +44,34 @@ export class LoginComponent implements OnInit {
     });
 
     ngOnInit(): void {
+        this.initializeGoogleSignIn();
+    }
+
+    private initializeGoogleSignIn(): void {
+        if (typeof google !== 'undefined') {
+            google.accounts.id.initialize({
+                client_id: environment.googleClientId,
+                callback: (response: any) => this.handleGoogleCredential(response)
+            });
+
+            google.accounts.id.renderButton(
+                document.getElementById('google-btn'),
+                {theme: 'outline', size: 'large', width: 360}
+            );
+        }
+    }
+
+    private handleGoogleCredential(response: any): void {
+        this.isAdminLoading.set(true);
+        this.errorMessage.set(null);
+
+        this.authService.loginOAuth2(response.credential).subscribe({
+            next: () => this.router.navigate(['/home/docs/dashboard']),
+            error: (err: HttpErrorResponse) => {
+                this.isAdminLoading.set(false);
+                this.errorMessage.set(this.extractError(err));
+            }
+        });
     }
 
     protected submitAdminLogin(): void {

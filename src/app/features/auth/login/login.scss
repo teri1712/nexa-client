@@ -259,8 +259,26 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+#google-btn {
+  margin-top: 1.5rem;
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.divider {
+  margin: 1.5rem 0;
+}
+
 .admin-section {
   animation: fadeIn 0.4s ease-out;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
 }
 
 @keyframes fadeIn {

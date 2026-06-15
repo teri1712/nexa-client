@@ -13,9 +13,9 @@
            [routerLinkActiveOptions]="{ exact: true }">
             Search
         </a>
-        @if (tokenService.isLoggedIn()) {
+        @if (profileStore.isAdmin()) {
             <a mat-button routerLink="/home/profile" routerLinkActive="nav-active">
-                Profile
+                Security
             </a>
         }
         @if (profileStore.isAdmin()) {

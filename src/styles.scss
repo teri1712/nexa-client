@@ -33,6 +33,11 @@ html {
   @include mat.core();
   @include mat.system-level-colors($light-theme);
   @include mat.all-component-themes($light-theme);
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
 }
 
 @mixin dark-theme-overrides {
@@ -328,4 +333,8 @@ body,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.full-width {
+  width: 100% !important;
 }

@@ -34,6 +34,17 @@ export class AuthService extends TokenStore implements IAuthService {
                 map(account => account.profile));
     }
 
+    loginOAuth2(idToken: string) {
+        return this.http.post<AccountResponse>(`${this.base}/tokens/oauth2`, {}, {
+            headers: new HttpHeaders({
+                'Oauth2-Token': idToken
+            })
+        }).pipe(
+            tap(res => this.storeSession(res.profile, res.accessToken)),
+            map(account => account.profile)
+        );
+    }
+
     /** Register a new admin – requires an active admin session */
     registerAdmin(data: SignUpRequest) {
         return this.http.post<ProfileResponse>(`${this.base}/admins`, data);

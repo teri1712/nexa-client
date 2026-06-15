@@ -5,6 +5,6 @@ import {IProfileStore} from '../models/token-store.interface';
 export const adminGuard: CanActivateFn = () => {
     const profileStore = inject(IProfileStore);
     const router = inject(Router);
-    return profileStore.isAdmin() ? true : router.createUrlTree(['/profile']);
+    return profileStore.isAdmin() ? true : router.createUrlTree(['/home/docs/dashboard']);
 };
 

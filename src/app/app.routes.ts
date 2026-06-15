@@ -34,7 +34,7 @@ export const routes: Routes = [
         children: [
             {
                 path: 'profile',
-                canActivate: [authGuard],
+                canActivate: [adminGuard],
                 loadComponent: () =>
                     import('./features/profile/profile').then(m => m.ProfileComponent),
             },

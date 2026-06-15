@@ -12,18 +12,7 @@
 
 .profile-container {
   width: 100%;
-  max-width: 1200px;
-}
-
-.profile-layout {
-  display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 3rem;
-  align-items: start;
-
-  @media (max-width: 1000px) {
-    grid-template-columns: 1fr;
-  }
+  max-width: 800px; /* Reduced max-width for single column */
 }
 
 /* ── Page Header ── */
@@ -44,162 +33,6 @@
   font-size: 1.125rem;
   color: var(--mat-sys-on-surface-variant);
   font-weight: 500;
-}
-
-/* ── Sidebar & Immersive Card ── */
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  position: sticky;
-  top: 2rem;
-}
-
-.user-card-immersive {
-  background: var(--mat-sys-surface);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--app-radius-xl);
-  padding: 2.5rem;
-  text-align: center;
-  box-shadow: var(--app-shadow-lg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.avatar-glow {
-  position: relative;
-  padding: 8px;
-  background: rgba(37, 99, 235, 0.1);
-  border-radius: 50%;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--app-gradient-primary);
-    border-radius: 50%;
-    opacity: 0.15;
-    filter: blur(12px);
-  }
-}
-
-.avatar-large {
-  width: 88px;
-  height: 88px;
-  background: var(--app-gradient-primary);
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  font-weight: 800;
-  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
-  position: relative;
-  z-index: 1;
-}
-
-.user-name {
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin: 0 0 0.5rem;
-  color: var(--mat-sys-on-surface);
-}
-
-.user-handle {
-  display: block;
-  font-size: 0.9375rem;
-  color: var(--mat-sys-on-surface-variant);
-  margin-bottom: 0.75rem;
-  font-weight: 600;
-}
-
-.user-role-badge {
-  display: inline-flex;
-  padding: 0.25rem 0.875rem;
-  background: rgba(20, 184, 166, 0.1);
-  color: #14b8a6;
-  border: 1px solid rgba(20, 184, 166, 0.2);
-  border-radius: 99px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.side-nav {
-  background: var(--mat-sys-surface-container-low);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--app-radius-lg);
-  padding: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.875rem 1.25rem;
-  background: transparent;
-  border: none;
-  border-radius: var(--app-radius-md);
-  color: var(--mat-sys-on-surface-variant);
-  font-weight: 600;
-  font-size: 0.9375rem;
-  cursor: pointer;
-  transition: all var(--app-transition-fast);
-
-  mat-icon {
-    font-size: 22px;
-    width: 22px;
-    height: 22px;
-  }
-
-  &:hover {
-    background: var(--mat-sys-surface-container-high);
-    color: var(--mat-sys-on-surface);
-  }
-
-  &.active {
-    background: var(--mat-sys-surface);
-    color: var(--mat-sys-primary);
-    box-shadow: var(--app-shadow-sm);
-    border: 1px solid var(--mat-sys-outline-variant);
-  }
-}
-
-.account-status-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.25rem;
-  background: var(--app-gradient-accent);
-  color: white;
-  border-radius: var(--app-radius-lg);
-  
-  mat-icon {
-    font-size: 28px;
-    width: 28px;
-    height: 28px;
-    opacity: 0.9;
-  }
-
-  .status-label {
-    display: block;
-    font-weight: 700;
-    font-size: 0.9375rem;
-  }
-
-  .status-desc {
-    display: block;
-    font-size: 0.75rem;
-    opacity: 0.8;
-  }
 }
 
 /* ── Form Content ── */
@@ -239,29 +72,6 @@
   grid-column: 1 / -1;
 }
 
-.gender-selection {
-  background: var(--mat-sys-surface-container-low);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--app-radius-md);
-  padding: 1.5rem;
-}
-
-.gender-header {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1.5rem;
-}
-
-.current-label {
-  background: var(--mat-sys-surface);
-  color: var(--mat-sys-primary);
-  border: 1px solid var(--mat-sys-outline-variant);
-  padding: 0.375rem 1rem;
-  border-radius: 99px;
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
 .form-footer {
   display: flex;
   justify-content: flex-end;
@@ -271,16 +81,4 @@
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  gap: 1.5rem;
-  color: var(--mat-sys-on-surface-variant);
-
-  p { font-weight: 600; font-size: 1.125rem; }
 }
