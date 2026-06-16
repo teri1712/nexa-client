@@ -1,9 +1,9 @@
-import {Component, computed, inject, signal} from '@angular/core';
-import {DocItem, DocType} from '../../../core/models/doc.models';
+import {Component, computed, inject, linkedSignal, signal} from '@angular/core';
+import {DocItem, DocPage, DocType} from '../../../core/models/doc.models';
 import {SearchService} from '../../../core/services/search.service';
 import {SuggestService} from '../../../core/services/suggest.service';
 import {FaqService} from '../../../core/services/faq.service';
-import {rxResource, toObservable, toSignal} from '@angular/core/rxjs-interop';
+import {rxResource} from '@angular/core/rxjs-interop';
 import {FormControl, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -16,9 +16,10 @@ import {MatChipsModule} from '@angular/material/chips';
 import {DatePipe} from '@angular/common';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatListModule} from '@angular/material/list';
-import {MatRippleModule} from '@angular/material/core';
+import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
+import {MatDatepickerModule} from '@angular/material/datepicker';
 import {IProfileStore} from '../../../core/models/token-store.interface';
-import {catchError, map, of, startWith, switchMap} from "rxjs";
+import {catchError, of} from 'rxjs';
 import {DomSanitizer, SafeHtml} from "@angular/platform-browser";
 import {marked} from 'marked';
 
@@ -40,6 +41,8 @@ import {marked} from 'marked';
         MatProgressBarModule,
         MatListModule,
         MatRippleModule,
+        MatDatepickerModule,
+        MatNativeDateModule,
     ],
     templateUrl: './search.component.html',
     styleUrl: './search.component.scss',
@@ -49,73 +52,99 @@ export class SearchComponent {
     private readonly sanitizer = inject(DomSanitizer);
     private readonly router = inject(Router);
 
-    private readonly pageIndex = signal<DocItem | undefined>(undefined);
     query = signal<string>('');
     type = signal<DocType>(DocType.PDF);
     start = signal<Date>(new Date(2024, 0, 1));
     end = signal<Date>(new Date());
 
+    /**
+     * Resets pagination whenever filters change.
+     */
+    protected readonly pageIndex = linkedSignal<string, DocItem | undefined>({
+        source: () => `${this.query()}|${this.type()}|${this.start().getTime()}|${this.end().getTime()}`,
+        computation: () => undefined
+    });
+
     searchService = inject(SearchService);
 
-    private resultsState = toSignal(
-        toObservable(computed(() => {
+    /**
+     * Resource for the CURRENT page of results.
+     */
+    private pageResource = rxResource({
+        params: () => {
             const q = this.query();
-            if (!q) return null;
-            return {
+            return q ? {
                 query: q,
                 type: this.type(),
                 start: this.start(),
                 end: this.end(),
                 last: this.pageIndex()
-            };
-        })).pipe(
-            switchMap(params => {
-                if (!params) return of({value: undefined, isLoading: false, error: null});
-                return this.searchService.search(params.query, params).pipe(
-                    map(value => ({value, isLoading: false, error: null})),
-                    startWith({value: undefined, isLoading: true, error: null}),
-                    catchError(error => {
-                        return of({value: undefined, isLoading: false, error});
-                    })
-                );
-            })
-        ),
-        {initialValue: {value: undefined, isLoading: false, error: null}}
-    );
+            } : undefined;
+        },
+        stream: ({params}) => params ? this.searchService.search(params.query, params) : of(undefined)
+    });
+
+    /**
+     * Accumulates results across multiple pages and tracks if more data is available.
+     */
+    private accumulatedData = linkedSignal<DocPage | undefined, { page: DocPage | undefined, hasMore: boolean }>({
+        source: () => this.pageResource.value(),
+        computation: (newPage, previous) => {
+            const isFreshSearch = !this.pageIndex();
+
+            // If we are starting a fresh search, reset everything
+            if (isFreshSearch) {
+                return {
+                    page: newPage,
+                    hasMore: !!newPage && newPage.docs.length > 0
+                };
+            }
+
+            // If it's a "Load More" action and we have new data
+            if (newPage) {
+                const prevPage = previous?.value?.page;
+                const prevDocs = prevPage?.docs ?? [];
+                
+                // Simple duplicate check to avoid double-appending
+                const alreadyHasDocs = prevDocs.length > 0 && newPage.docs.length > 0 && prevDocs[0].id === newPage.docs[0].id;
+                
+                return {
+                    page: {
+                        ...newPage,
+                        docs: alreadyHasDocs ? prevDocs : [...prevDocs, ...newPage.docs]
+                    },
+                    // If the fetched page is empty, we reached the end
+                    hasMore: newPage.docs.length > 0
+                };
+            }
+
+            // While loading "Load More", keep the previous results
+            return previous?.value ?? { page: undefined, hasMore: true };
+        }
+    });
 
     results = {
-        value: () => this.resultsState().value,
-        isLoading: () => this.resultsState().isLoading,
-        error: () => this.resultsState().error
+        value: () => this.accumulatedData().page,
+        hasMore: () => this.accumulatedData().hasMore,
+        isLoading: () => this.pageResource.isLoading(),
+        error: () => this.pageResource.error()
     };
 
     suggestService = inject(SuggestService);
 
-    private suggestionsState = toSignal(
-        toObservable(computed(() => this.query())).pipe(
-            switchMap(q => {
-                if (!q) return of({value: undefined, isLoading: false, error: null});
-                return this.suggestService.suggest(q).pipe(
-                    map(value => ({value, isLoading: false, error: null})),
-                    startWith({value: undefined, isLoading: true, error: null}),
-                    catchError(error => {
-                        return of({value: undefined, isLoading: false, error});
-                    })
-                );
-            })
-        ),
-        {initialValue: {value: undefined, isLoading: false, error: null}}
-    );
-
-    suggestions = {
-        value: () => this.suggestionsState().value,
-        isLoading: () => this.suggestionsState().isLoading,
-        error: () => this.suggestionsState().error
-    };
+    /**
+     * AI Suggestions resource. Fully decoupled from search results.
+     */
+    suggestions = rxResource({
+        params: () => this.query(),
+        stream: ({params: q}) => q ? this.suggestService.suggest(q).pipe(
+            catchError(() => of(undefined)) // Gracefully handle AI failures
+        ) : of(undefined)
+    });
 
     formattedSuggestion = computed<SafeHtml>(() => {
         const val = this.suggestions.value();
-        if (!val) return '';
+        if (typeof val !== 'string') return '';
 
         const renderer = new marked.Renderer();
 

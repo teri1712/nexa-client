@@ -25,16 +25,6 @@
                         </button>
                     }
                     <div class="search-divider"></div>
-                    <select
-                            class="type-dropdown"
-                            id="type-select"
-                            [ngModel]="type()"
-                            (ngModelChange)="type.set($event)"
-                    >
-                        <option value="">All Types</option>
-                        <option value="PDF">PDF</option>
-                        <option value="DOCX">DOCX</option>
-                    </select>
                     <button class="custom-primary-btn search-btn" (click)="onQueryButtonClick()">
                         <span>Search</span>
                     </button>
@@ -44,6 +34,38 @@
             @if (queryString.touched && queryString.errors?.['required']) {
                 <p class="error-text" style="text-align: center; margin-top: 0.5rem">Query is required</p>
             }
+
+            <!-- Advanced Filters -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <mat-icon class="filter-icon">calendar_today</mat-icon>
+                    <mat-date-range-input [rangePicker]="picker" class="date-range-input">
+                        <input matStartDate [ngModel]="start()" (ngModelChange)="$event && start.set($event)"
+                               placeholder="Start date">
+                        <input matEndDate [ngModel]="end()" (ngModelChange)="$event && end.set($event)"
+                               placeholder="End date">
+                    </mat-date-range-input>
+                    <mat-datepicker-toggle matIconSuffix [for]="picker">
+                        <mat-icon matDatepickerToggleIcon>expand_more</mat-icon>
+                    </mat-datepicker-toggle>
+                    <mat-date-range-picker #picker></mat-date-range-picker>
+                </div>
+
+                <div class="filter-divider"></div>
+
+                <div class="filter-group">
+                    <mat-icon class="filter-icon">filter_list</mat-icon>
+                    <select
+                            class="type-select-minimal"
+                            [ngModel]="type()"
+                            (ngModelChange)="type.set($event)"
+                    >
+                        <option value="">All Formats</option>
+                        <option value="PDF">PDF Documents</option>
+                        <option value="DOCX">Word Files</option>
+                    </select>
+                </div>
+            </div>
 
             <!-- Quick Filters / Suggestions -->
             @if (!results.value() && !results.isLoading() && faqs.value()) {
@@ -76,12 +98,16 @@
                             <div class="skeleton-line medium"></div>
                             <div class="skeleton-line wide"></div>
                         </div>
-                    @} @else if (suggestions.value()) {
+                    } @else if (suggestions.value()) {
                         <div id="suggestion-box" class="suggestion-text markdown-content"
                              [innerHTML]="formattedSuggestion()"
                              (click)="onSuggestionClick($event)"></div>
-                    } @else if (suggestions.error()) {
-                        <p class="error-text">Failed to generate AI overview.</p>
+                    } @else {
+                        <!-- Fail silently or show minimal error so results aren't blocked -->
+                        <p class="error-text" style="opacity: 0.7; font-size: 0.9rem">
+                            <mat-icon style="vertical-align: middle; font-size: 1.2rem">info_outline</mat-icon>
+                            AI overview currently unavailable.
+                        </p>
                     }
                 </div>
             </div>
@@ -92,7 +118,8 @@
     @if (query()) {
         <div class="results-section">
             <div class="results-main">
-                @if (results.isLoading()) {
+                <!-- 1. Initial Loading State -->
+                @if (results.isLoading() && !pageIndex()) {
                     <div id="search-spinner" class="results-skeleton">
                         @for (i of [1, 2, 3]; track i) {
                             <div class="skeleton-card"></div>
@@ -100,6 +127,7 @@
                     </div>
                 }
 
+                <!-- 2. Error State -->
                 @if (results.error()) {
                     <div class="status-card error">
                         <mat-icon>error_outline</mat-icon>
@@ -107,14 +135,17 @@
                     </div>
                 }
 
+                <!-- 3. Results State (Show if value exists and not a fresh search loading) -->
                 @if (results.value(); as page) {
-                    @if (page.docs.length === 0) {
+                    @if (page.docs.length === 0 && !results.isLoading()) {
                         <div id="no-results" class="status-card empty">
                             <mat-icon>search_off</mat-icon>
                             <h3>No documents found</h3>
                             <p>Try adjusting your search terms or filters.</p>
                         </div>
-                    } @else {
+                    }
+
+                    @if (page.docs.length > 0) {
                         <div class="results-header">
                             <span class="result-count">About {{ page.totalPages }} page(s)</span>
                             <div class="results-sort">
@@ -150,9 +181,17 @@
                         </div>
 
                         <div class="pagination-footer">
-                            <button id="next-page-btn" class="custom-secondary-btn" (click)="onNextPage()">
-                                Load More Results
-                            </button>
+                            @if (results.isLoading() && pageIndex()) {
+                                <div class="load-more-spinner">
+                                    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+                                </div>
+                            } @else if (results.hasMore()) {
+                                <button id="next-page-btn" class="custom-secondary-btn" (click)="onNextPage()">
+                                    Load More Results
+                                </button>
+                            } @else {
+                                <p class="end-message">You've reached the end of the results.</p>
+                            }
                         </div>
                     }
                 }
