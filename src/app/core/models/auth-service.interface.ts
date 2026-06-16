@@ -10,6 +10,8 @@ export abstract class IAuthService {
 
       abstract loginWithCredentials(credentials: AdminLoginRequest): Observable<ProfileResponse>;
 
+      abstract loginOAuth2(idToken: string): Observable<ProfileResponse>;
+
       abstract registerAdmin(data: SignUpRequest): Observable<ProfileResponse>;
 
       abstract changePassword(newPassword: string, currentPassword?: string): Observable<ProfileResponse>;
