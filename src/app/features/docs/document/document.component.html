@@ -78,6 +78,16 @@
                                     <span>Download Document</span>
                                 }
                             </button>
+
+                            <button class="custom-secondary-btn delete-action" (click)="onDelete()"
+                                    [disabled]="deleting()">
+                                @if (deleting()) {
+                                    <span class="loader-dots"><span></span><span></span><span></span></span>
+                                } @else {
+                                    <mat-icon>delete</mat-icon>
+                                    <span>Delete Document</span>
+                                }
+                            </button>
                         </div>
                     </div>
 

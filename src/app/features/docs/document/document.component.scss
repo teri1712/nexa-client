@@ -212,12 +212,27 @@
   margin-top: 2.5rem;
   display: flex;
   justify-content: flex-start;
+  gap: 1.5rem;
 }
 
 .download-action {
   min-width: 240px;
   height: 56px;
   font-size: 1rem;
+}
+
+.delete-action {
+  min-width: 240px;
+  height: 56px;
+  font-size: 1rem;
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.4);
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.1) !important;
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+  }
 }
 
 /* ── Sidebar ── */

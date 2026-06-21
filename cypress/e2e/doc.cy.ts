@@ -177,4 +177,24 @@ describe('Doc management', () => {
         // The request should NOT have lastDocId because it was reset
         cy.wait('@getDocsReset').its('request.url').should('not.include', 'lastDocId');
     });
+
+    it('should delete document successfully and redirect to dashboard', () => {
+        cy.fixture('doc-detail-success').then(data => {
+            cy.intercept('GET', '/api/docs/doc_001', {statusCode: 200, body: data}).as('getDocDetail')
+        })
+        cy.intercept('DELETE', '/api/docs/doc_001', {statusCode: 200, body: {}}).as('deleteDoc')
+
+        cy.visit('/home/docs/dashboard');
+        cy.get('#search-input').type('test');
+        cy.get('.search-btn').click();
+        cy.wait('@getDocs');
+        cy.get('[data-doc-id="doc_001"]', {timeout: 15000}).should('be.visible').click()
+        cy.url().should('include', '/docs/doc_001')
+
+        cy.contains('Delete Document').should('be.visible').click();
+        cy.wait('@deleteDoc');
+
+        cy.url().should('include', '/home/docs/dashboard');
+    });
 })
+
