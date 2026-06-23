@@ -13,6 +13,9 @@
            [routerLinkActiveOptions]="{ exact: true }">
             Search
         </a>
+        <a mat-button routerLink="/home/collections" routerLinkActive="nav-active">
+            Collections
+        </a>
         @if (profileStore.isAdmin()) {
             <a mat-button routerLink="/home/profile" routerLinkActive="nav-active">
                 Security

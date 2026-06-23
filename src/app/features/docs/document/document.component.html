@@ -79,6 +79,49 @@
                                 }
                             </button>
 
+                            <div class="collection-dropdown-container">
+                                <button class="custom-secondary-btn collection-btn" (click)="toggleCollectionDropdown()" [disabled]="addingToCollection()">
+                                    <mat-icon>playlist_add</mat-icon>
+                                    <span>Add to Collection</span>
+                                </button>
+
+                                @if (showCollectionDropdown()) {
+                                    <div class="collection-dropdown-panel">
+                                        <div class="dropdown-header">
+                                            <h4>Add to collection</h4>
+                                            <button class="close-btn" (click)="showCollectionDropdown.set(false)">
+                                                <mat-icon>close</mat-icon>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="dropdown-list">
+                                            @if (collections().length === 0) {
+                                                <p class="empty-msg">No collections yet.</p>
+                                            } @else {
+                                                @for (col of collections(); track col.id) {
+                                                    <button class="dropdown-item" (click)="onAddToCollection(col.id)">
+                                                        <mat-icon>folder</mat-icon>
+                                                        <span>{{ col.name }}</span>
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+
+                                        <div class="dropdown-divider"></div>
+
+                                        <div class="dropdown-create">
+                                            <input type="text" placeholder="New collection name..." 
+                                                   [value]="newCollectionName()" 
+                                                   (input)="onNewCollectionNameInput($event)"
+                                                   (keyup.enter)="onCreateCollection()">
+                                            <button class="create-btn" (click)="onCreateCollection()" [disabled]="!newCollectionName().trim()">
+                                                <mat-icon>add</mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
                             <button class="custom-secondary-btn delete-action" (click)="onDelete()"
                                     [disabled]="deleting()">
                                 @if (deleting()) {

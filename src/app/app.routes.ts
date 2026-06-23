@@ -44,6 +44,16 @@ export const routes: Routes = [
                 component: DocDashboardComponent,
                 loadChildren: () => import('./features/docs/doc.routes').then(m => m.docRoutes)
             },
+            {
+                path: 'collections',
+                loadComponent: () =>
+                    import('./features/collections/collections.component').then(m => m.CollectionsComponent),
+            },
+            {
+                path: 'collections/:collectionId',
+                loadComponent: () =>
+                    import('./features/collections/collection-detail/collection-detail.component').then(m => m.CollectionDetailComponent),
+            },
         ]
     },
     {

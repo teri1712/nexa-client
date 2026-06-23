@@ -1,0 +1,59 @@
+<div class="collection-detail-page">
+    <div class="doc-toolbar">
+        <button class="back-link" routerLink="/home/collections">
+            <mat-icon>keyboard_backspace</mat-icon>
+            <span>Back to Collections</span>
+        </button>
+    </div>
+
+    <div class="page-header">
+        <div class="folder-badge">
+            <mat-icon>folder</mat-icon>
+            <span>Collection Hub</span>
+        </div>
+        <h1 class="page-title">{{ collectionName() }}</h1>
+        <p class="page-description">Manage and explore documents curated within this space.</p>
+    </div>
+
+    @if (isLoading()) {
+        <div class="loading-state">
+            <mat-spinner diameter="48"></mat-spinner>
+            <p>Decompressing collection items...</p>
+        </div>
+    } @else {
+        @if (items().length === 0) {
+            <div class="empty-state">
+                <div class="icon-box">
+                    <mat-icon>folder_open</mat-icon>
+                </div>
+                <h3>This collection is empty</h3>
+                <p>Add documents to this collection from their respective details page.</p>
+                <button class="custom-primary-btn explore-btn" routerLink="/home/docs/dashboard">
+                    Explore Knowledge Hub
+                </button>
+            </div>
+        } @else {
+            <div class="items-list">
+                @for (item of items(); track item.docId) {
+                    <a [routerLink]="['/home/docs', item.docId]" class="item-card">
+                        <div class="item-icon-box" [attr.data-type]="item.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOCX'">
+                            <mat-icon>{{ item.filename.toLowerCase().endsWith('.pdf') ? 'picture_as_pdf' : 'description' }}</mat-icon>
+                        </div>
+                        <div class="item-info">
+                            <h3 class="item-title">{{ item.title }}</h3>
+                            <div class="item-meta">
+                                <span class="filename">{{ item.filename }}</span>
+                                <span class="dot-separator">•</span>
+                                <span class="added-date">Added on {{ item.addedAt | date:'mediumDate' }}</span>
+                            </div>
+                        </div>
+                        <div class="action-indicator">
+                            <span class="action-text">View Document</span>
+                            <mat-icon>chevron_right</mat-icon>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>
