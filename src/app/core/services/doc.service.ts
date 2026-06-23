@@ -24,4 +24,8 @@ export class DocService {
     find(id: string): Observable<Doc> {
         return this.http.get<Doc>(environment.apiUrl + `/docs/${id}`);
     }
+
+    delete(id: string): Observable<void> {
+        return this.http.delete<void>(environment.apiUrl + `/docs/${id}`);
+    }
 }

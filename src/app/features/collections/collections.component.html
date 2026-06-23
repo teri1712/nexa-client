@@ -1,0 +1,62 @@
+<div class="collections-page">
+    <div class="page-header">
+        <h1 class="page-title">Knowledge Collections</h1>
+        <p class="page-description">Organize your document hubs into curated thematic spaces for quick retrieval.</p>
+    </div>
+
+    <!-- Create Collection Form -->
+    <div class="create-collection-card">
+        <div class="input-wrapper">
+            <mat-icon class="input-icon">folder_open</mat-icon>
+            <input type="text" placeholder="Create a new collection (e.g., Q2 Reports, Legal Briefs)..." 
+                   [value]="newCollectionName()"
+                   (input)="onNewCollectionNameInput($event)"
+                   (keyup.enter)="onCreateCollection()">
+        </div>
+        <button class="custom-primary-btn create-btn" (click)="onCreateCollection()" [disabled]="!newCollectionName().trim() || isCreating()">
+            @if (isCreating()) {
+                <span class="loader-dots"><span></span><span></span><span></span></span>
+            } @else {
+                <mat-icon>add</mat-icon>
+                <span>Create Collection</span>
+            }
+        </button>
+    </div>
+
+    @if (isLoading()) {
+        <div class="loading-state">
+            <mat-spinner diameter="48"></mat-spinner>
+            <p>Gathering your collections...</p>
+        </div>
+    } @else {
+        @if (collections().length === 0) {
+            <div class="empty-state">
+                <div class="icon-box">
+                    <mat-icon>create_new_folder</mat-icon>
+                </div>
+                <h3>No Collections Yet</h3>
+                <p>Create your first collection above to start organizing your files.</p>
+            </div>
+        } @else {
+            <div class="collections-grid">
+                @for (col of collections(); track col.id) {
+                    <a [routerLink]="['/home/collections', col.id]" class="collection-card">
+                        <div class="card-glow"></div>
+                        <div class="card-body">
+                            <div class="folder-icon-box">
+                                <mat-icon>folder</mat-icon>
+                            </div>
+                            <div class="card-details">
+                                <h3 class="collection-name">{{ col.name }}</h3>
+                                <span class="view-link">
+                                    <span>Explore Collection</span>
+                                    <mat-icon>arrow_forward</mat-icon>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>
