@@ -36,6 +36,21 @@ describe('Collections management', () => {
 
         cy.intercept('GET', '/api/collections/2/items', []).as('getEmptyCollectionItems');
 
+        cy.intercept('GET', '/api/collections/*/collections', [
+            { id: 4, name: 'Sub-Finance Dept A' }
+        ]).as('getSubCollections');
+
+        cy.intercept('GET', '/api/collections/2/collections', []).as('getEmptySubCollections');
+
+        cy.intercept('POST', '/api/collections?name=*&parentId=*', (req) => {
+            const name = new URL(req.url).searchParams.get('name') || 'New Sub Collection';
+            const parentId = new URL(req.url).searchParams.get('parentId');
+            req.reply({
+                statusCode: 200,
+                body: { id: 5, name: name, parentId: parentId ? parseInt(parentId, 10) : null }
+            });
+        }).as('createSubCollection');
+
         cy.fixture('doc-detail-success').then(data => {
             cy.intercept('GET', '/api/docs/doc_001', { statusCode: 200, body: data }).as('getDocDetail');
         });
@@ -97,10 +112,14 @@ describe('Collections management', () => {
         cy.contains('.collection-card', 'Finance Projects').click();
         cy.url().should('include', '/home/collections/1');
         cy.wait('@getCollectionItems');
+        cy.wait('@getSubCollections');
 
         cy.contains('Finance Projects').should('be.visible');
         cy.contains('.item-title', 'Q1 Financial Summary').should('be.visible');
         cy.contains('.filename', 'q1_summary.pdf').should('be.visible');
+
+        // Sub collection should be visible
+        cy.contains('.collection-name', 'Sub-Finance Dept A').should('be.visible');
 
         // Click on collection item to navigate to the document
         cy.contains('.item-card', 'Q1 Financial Summary').click();
@@ -110,8 +129,25 @@ describe('Collections management', () => {
     it('should display empty state when a collection has no items', () => {
         cy.visit('/home/collections/2');
         cy.wait('@getEmptyCollectionItems');
+        cy.wait('@getEmptySubCollections');
 
         cy.contains('This collection is empty').should('be.visible');
         cy.contains('Explore Knowledge Hub').should('be.visible');
+    });
+
+    it('should allow creating a sub-collection inside a collection page', () => {
+        cy.visit('/home/collections/1');
+        cy.wait('@getCollectionItems');
+        cy.wait('@getSubCollections');
+
+        cy.contains('Finance Projects').should('be.visible');
+
+        // Create sub-collection
+        cy.get('.create-sub-collection-card input').type('Q3 Forecasts');
+        cy.get('.create-sub-collection-card button').click();
+
+        cy.wait('@createSubCollection');
+        cy.contains('Sub collection created successfully').should('be.visible');
+        cy.contains('.collection-name', 'Q3 Forecasts').should('be.visible');
     });
 });
