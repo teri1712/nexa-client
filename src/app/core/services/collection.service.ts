@@ -14,8 +14,11 @@ export class CollectionService {
     return this.http.get<Collection[]>(`${environment.apiUrl}/collections`);
   }
 
-  createCollection(name: string): Observable<Collection> {
-    const params = new HttpParams().set('name', name);
+  createCollection(name: string, parentId?: number): Observable<Collection> {
+    let params = new HttpParams().set('name', name);
+    if (parentId !== undefined) {
+      params = params.set('parentId', parentId.toString());
+    }
     return this.http.post<Collection>(`${environment.apiUrl}/collections`, null, { params });
   }
 
@@ -26,5 +29,9 @@ export class CollectionService {
   addItemToCollection(collectionId: number, docId: string): Observable<void> {
     const params = new HttpParams().set('docId', docId);
     return this.http.post<void>(`${environment.apiUrl}/collections/${collectionId}/items`, null, { params });
+  }
+
+  getSubCollections(parentId: number): Observable<Collection[]> {
+    return this.http.get<Collection[]>(`${environment.apiUrl}/collections/${parentId}/collections`);
   }
 }

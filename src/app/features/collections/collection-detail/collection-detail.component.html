@@ -12,7 +12,26 @@
             <span>Collection Hub</span>
         </div>
         <h1 class="page-title">{{ collectionName() }}</h1>
-        <p class="page-description">Manage and explore documents curated within this space.</p>
+        <p class="page-description">Manage and explore sub-collections and documents curated within this space.</p>
+    </div>
+
+    <!-- Create Sub Collection Form -->
+    <div class="create-sub-collection-card">
+        <div class="input-wrapper">
+            <mat-icon class="input-icon">create_new_folder</mat-icon>
+            <input type="text" placeholder="Create a new sub-collection (e.g., Q2 Reports, Case Studies)..." 
+                   [value]="newSubCollectionName()"
+                   (input)="onNewSubCollectionNameInput($event)"
+                   (keyup.enter)="onCreateSubCollection()">
+        </div>
+        <button class="custom-primary-btn create-btn" (click)="onCreateSubCollection()" [disabled]="!newSubCollectionName().trim() || isCreating()">
+            @if (isCreating()) {
+                <span class="loader-dots"><span></span><span></span><span></span></span>
+            } @else {
+                <mat-icon>add</mat-icon>
+                <span>Add Sub Collection</span>
+            }
+        </button>
     </div>
 
     @if (isLoading()) {
@@ -21,39 +40,81 @@
             <p>Decompressing collection items...</p>
         </div>
     } @else {
-        @if (items().length === 0) {
-            <div class="empty-state">
-                <div class="icon-box">
-                    <mat-icon>folder_open</mat-icon>
+        <!-- Content Sections -->
+        <div class="collection-content-layout">
+            
+            <!-- Sub Collections List -->
+            @if (subCollections().length > 0) {
+                <div class="sub-collections-section">
+                    <h2 class="section-title">
+                        <mat-icon>folder_open</mat-icon>
+                        <span>Sub Collections</span>
+                    </h2>
+                    <div class="collections-grid">
+                        @for (subCol of subCollections(); track subCol.id) {
+                            <a [routerLink]="['/home/collections', subCol.id]" class="collection-card">
+                                <div class="card-glow"></div>
+                                <div class="card-body">
+                                    <div class="folder-icon-box">
+                                        <mat-icon>folder</mat-icon>
+                                    </div>
+                                    <div class="card-details">
+                                        <h3 class="collection-name">{{ subCol.name }}</h3>
+                                        <span class="view-link">
+                                            <span>Explore</span>
+                                            <mat-icon>arrow_forward</mat-icon>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
                 </div>
-                <h3>This collection is empty</h3>
-                <p>Add documents to this collection from their respective details page.</p>
-                <button class="custom-primary-btn explore-btn" routerLink="/home/docs/dashboard">
-                    Explore Knowledge Hub
-                </button>
-            </div>
-        } @else {
-            <div class="items-list">
-                @for (item of items(); track item.docId) {
-                    <a [routerLink]="['/home/docs', item.docId]" class="item-card">
-                        <div class="item-icon-box" [attr.data-type]="item.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOCX'">
-                            <mat-icon>{{ item.filename.toLowerCase().endsWith('.pdf') ? 'picture_as_pdf' : 'description' }}</mat-icon>
+            }
+
+            <!-- Document Items List -->
+            <div class="documents-section">
+                <h2 class="section-title">
+                    <mat-icon>description</mat-icon>
+                    <span>Documents</span>
+                </h2>
+                
+                @if (items().length === 0) {
+                    <div class="empty-state">
+                        <div class="icon-box">
+                            <mat-icon>folder_open</mat-icon>
                         </div>
-                        <div class="item-info">
-                            <h3 class="item-title">{{ item.title }}</h3>
-                            <div class="item-meta">
-                                <span class="filename">{{ item.filename }}</span>
-                                <span class="dot-separator">•</span>
-                                <span class="added-date">Added on {{ item.addedAt | date:'mediumDate' }}</span>
-                            </div>
-                        </div>
-                        <div class="action-indicator">
-                            <span class="action-text">View Document</span>
-                            <mat-icon>chevron_right</mat-icon>
-                        </div>
-                    </a>
+                        <h3>This collection is empty</h3>
+                        <p>Add documents to this collection from their respective details page.</p>
+                        <button class="custom-primary-btn explore-btn" routerLink="/home/docs/dashboard">
+                            Explore Knowledge Hub
+                        </button>
+                    </div>
+                } @else {
+                    <div class="items-list">
+                        @for (item of items(); track item.docId) {
+                            <a [routerLink]="['/home/docs', item.docId]" class="item-card">
+                                <div class="item-icon-box" [attr.data-type]="item.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOCX'">
+                                    <mat-icon>{{ item.filename.toLowerCase().endsWith('.pdf') ? 'picture_as_pdf' : 'description' }}</mat-icon>
+                                </div>
+                                <div class="item-info">
+                                    <h3 class="item-title">{{ item.title }}</h3>
+                                    <div class="item-meta">
+                                        <span class="filename">{{ item.filename }}</span>
+                                        <span class="dot-separator">•</span>
+                                        <span class="added-date">Added on {{ item.addedAt | date:'mediumDate' }}</span>
+                                    </div>
+                                </div>
+                                <div class="action-indicator">
+                                    <span class="action-text">View Document</span>
+                                    <mat-icon>chevron_right</mat-icon>
+                                </div>
+                            </a>
+                        }
+                    </div>
                 }
             </div>
-        }
+
+        </div>
     }
 </div>
